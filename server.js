@@ -75,7 +75,7 @@ async function handleFacebookComment(value) {
   // Ignore comments made by the Page itself
   if (value.from?.id === value.page_id) return;
   const commentId = value.comment_id;
-  const url = `https://graph.facebook.com/${GRAPH_API_VERSION}/${commentId}/comments`;
+  const url = `https://graph.instagram.com/${GRAPH_API_VERSION}/${commentId}/comments`;
   await postReply(url, commentId, "Facebook");
 }
 
