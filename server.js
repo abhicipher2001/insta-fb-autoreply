@@ -2,7 +2,6 @@
 // -------------------------------------------------------
 // Listens for Meta's webhook events (new comments on Instagram/Facebook)
 // and automatically replies with a fixed message.
-
 const express = require("express");
 const app = express();
 app.use(express.json());
@@ -19,7 +18,6 @@ app.get("/webhook", (req, res) => {
   const mode = req.query["hub.mode"];
   const token = req.query["hub.verify_token"];
   const challenge = req.query["hub.challenge"];
-
   if (mode === "subscribe" && token === VERIFY_TOKEN) {
     console.log("Webhook verified successfully.");
     res.status(200).send(challenge);
@@ -32,9 +30,9 @@ app.get("/webhook", (req, res) => {
 app.post("/webhook", async (req, res) => {
   // Respond immediately so Meta doesn't retry/timeout
   res.status(200).send("EVENT_RECEIVED");
-
   try {
     const body = req.body;
+    console.log("Received webhook payload:", JSON.stringify(body));
 
     if (body.object === "instagram") {
       for (const entry of body.entry || []) {
@@ -45,7 +43,6 @@ app.post("/webhook", async (req, res) => {
         }
       }
     }
-
     if (body.object === "page") {
       for (const entry of body.entry || []) {
         for (const change of entry.changes || []) {
@@ -68,10 +65,8 @@ app.post("/webhook", async (req, res) => {
 async function handleInstagramComment(value) {
   // Ignore comments made by our own account (prevents infinite reply loops)
   if (!value.id || value.from?.id === value.media?.owner?.id) return;
-
   const commentId = value.id;
   const url = `https://graph.facebook.com/${GRAPH_API_VERSION}/${commentId}/replies`;
-
   await postReply(url, commentId, "Instagram");
 }
 
@@ -79,10 +74,8 @@ async function handleInstagramComment(value) {
 async function handleFacebookComment(value) {
   // Ignore comments made by the Page itself
   if (value.from?.id === value.page_id) return;
-
   const commentId = value.comment_id;
   const url = `https://graph.facebook.com/${GRAPH_API_VERSION}/${commentId}/comments`;
-
   await postReply(url, commentId, "Facebook");
 }
 
@@ -97,9 +90,7 @@ async function postReply(url, commentId, platform) {
         access_token: PAGE_ACCESS_TOKEN,
       }),
     });
-
     const data = await response.json();
-
     if (data.error) {
       console.error(`[${platform}] Failed to reply to comment ${commentId}:`, data.error.message);
     } else {
